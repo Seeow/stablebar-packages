@@ -8,7 +8,14 @@ listeners=$(lsof -nP -a -u "$(id -un)" -iTCP:"$PORTS" -sTCP:LISTEN -Fpcn 2>&1) |
   fi
 }
 
-printf '%s' "$listeners" | jq -Rns '
+# Docker and OrbStack publish ports through a helper process, so map host ports to container names.
+containers=$(docker ps --format '{{.Names}}\t{{.Ports}}' 2>/dev/null) || containers=""
+
+printf '%s' "$listeners" | jq -Rns --arg containers "$containers" '
+  ($containers | split("\n") | map(select(length > 0) | split("\t") | .[0] as $name |
+    [(.[1] // "") | scan(":([0-9]+)(?:-([0-9]+))?->")] |
+    map(range(.[0] | tonumber; (.[1] // .[0] | tonumber) + 1) | {key: tostring, value: $name})
+  ) | add // [] | from_entries) as $docker |
   reduce (inputs | split("\n")[]) as $line ({pid: "", process: "", servers: []};
     if $line | startswith("p") then .pid = $line[1:]
     elif $line | startswith("c") then .process = $line[1:]
@@ -24,7 +31,7 @@ printf '%s' "$listeners" | jq -Rns '
     fields: {hint: (if length == 0 then "No listening ports in this range." else "" end)},
     lists: {servers: map({
       address: "localhost:\(.port)",
-      process: "\(.process) · PID \(.pid)",
+      process: ($docker[.port | tostring] as $c | if $c then "\($c) · container" else "\(.process) · PID \(.pid)" end),
       link: "http://localhost:\(.port)",
       stop: ("\"$PACKAGE_DIR/scripts/stop.sh\" " + (.pid | @sh) + " " + (.port | tostring | @sh))
     })}
