@@ -9,6 +9,8 @@ when `docker` is on your PATH and its daemon (Docker Desktop or OrbStack) is run
 Click an address to open `http://localhost:PORT`. **Stop** sends `SIGTERM` to that process,
 after checking that it still owns a listener on that port. This stops the whole process,
 including any other ports it serves. It does not force-kill processes or stop their supervisors.
+On a container's row, **Stop** runs `docker stop` on that container instead, which leaves Docker
+and its other containers running.
 
 Requires `jq`. The scan uses `lsof` and needs no elevated permissions or network requests.
 The range can contain non-HTTP services; opening those in a browser may fail.
