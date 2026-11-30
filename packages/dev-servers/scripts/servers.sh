@@ -9,6 +9,7 @@ listeners=$(lsof -nP -a -u "$(id -un)" -iTCP:"$PORTS" -sTCP:LISTEN -Fpcn 2>&1) |
 }
 
 # Docker and OrbStack publish ports through a helper process, so map host ports to container names.
+# shortcut: only Docker Desktop and OrbStack helpers get names; other runtimes (Colima, Podman) keep process · PID.
 containers=$(docker ps --format '{{.Names}}\t{{.Ports}}' 2>/dev/null) || containers=""
 
 printf '%s' "$listeners" | jq -Rns --arg containers "$containers" '
@@ -31,7 +32,9 @@ printf '%s' "$listeners" | jq -Rns --arg containers "$containers" '
     fields: {hint: (if length == 0 then "No listening ports in this range." else "" end)},
     lists: {servers: map({
       address: "localhost:\(.port)",
-      process: ($docker[.port | tostring] as $c | if $c then "\($c) · container" else "\(.process) · PID \(.pid)" end),
+      process: ($docker[.port | tostring] as $c |
+        if $c and (.process | test("^(OrbStack|com\\.docker)")) then "\($c) · container"
+        else "\(.process) · PID \(.pid)" end),
       link: "http://localhost:\(.port)",
       stop: ("\"$PACKAGE_DIR/scripts/stop.sh\" " + (.pid | @sh) + " " + (.port | tostring | @sh))
     })}

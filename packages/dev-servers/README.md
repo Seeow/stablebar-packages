@@ -4,7 +4,7 @@ Shows the number of distinct listening TCP ports owned by your user. **Port rang
 defaults to `3000-9999`. The popup lists each port and process and updates every five seconds.
 IPv4 and IPv6 sockets from the same process on the same port appear once.
 Ports that Docker or OrbStack publish show the container's name instead of the helper process,
-when `docker` is on your PATH.
+when `docker` is on your PATH and its daemon (Docker Desktop or OrbStack) is running.
 
 Click an address to open `http://localhost:PORT`. **Stop** sends `SIGTERM` to that process,
 after checking that it still owns a listener on that port. This stops the whole process,
