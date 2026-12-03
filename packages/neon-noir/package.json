@@ -1,0 +1,10 @@
+{
+  "id": "neon-noir",
+  "name": "Neon Noir",
+  "version": "1.0.0",
+  "kind": "theme",
+  "entry": "config.json",
+  "description": "A rainy city at night: dark key caps of one height floating over the wallpaper, one per widget, with steel blue text, a neon red DIN clock, a red underline in the focused workspace's key and borderless popups.",
+  "author": "Seeow",
+  "screenshot": "preview.png"
+}
