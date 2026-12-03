@@ -1,0 +1,10 @@
+{
+  "id": "neon-noir-holo",
+  "name": "Neon Noir Holo",
+  "version": "1.0.0",
+  "kind": "theme",
+  "entry": "config.json",
+  "description": "Neon Noir as a hologram: iridescent keys and popups shifting from blue to violet to magenta, ice text, an ice cyan DIN clock and a cyan underline.",
+  "author": "Seeow",
+  "screenshot": "preview.png"
+}
