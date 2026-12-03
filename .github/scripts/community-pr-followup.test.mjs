@@ -72,7 +72,7 @@ test("defaultCodeowners parses wildcard user owners and matches the repository f
   assert.deepEqual(owners, defaultCodeowners(repoCodeowners));
 });
 
-test("readFollowupMarker trusts only bot comments and prefers publication createdAt", () => {
+test("readFollowupMarker trusts only the workflow's own comments and prefers publication createdAt", () => {
   const body = formatAuthorNudgeComment({
     authorLogin: "alice",
     headSha: "abc1234",
@@ -94,6 +94,9 @@ test("readFollowupMarker trusts only bot comments and prefers publication create
   assert.equal(fallbackParsed?.at, BASE_TIME - 60_000);
 
   assert.equal(readFollowupMarker({ author: { __typename: "User", login: "alice" }, body, createdAt: daysAgo(1) }), null);
+  // Anyone can get another bot to repeat text, so only the workflow's own markers count.
+  assert.equal(readFollowupMarker({ author: { __typename: "Bot", login: "coderabbitai" }, body, createdAt: daysAgo(1) }), null);
+  assert.equal(readFollowupMarker({ user: { type: "Bot", login: "github-actions[bot]" }, body, created_at: publishedAt })?.kind, "author-nudge");
 });
 
 test("analyzeChecks deduplicates reruns and reads failing check runs and commit statuses", () => {
@@ -456,6 +459,16 @@ test("review threads from outsiders don't put a PR on its author, while the team
   const maintainerThenOutsider = evaluatePullRequest(makePR({ reviewThreads: [thread(maintainer, outsiderPlusOne)] }), { now: BASE_TIME });
   assert.equal(maintainerThenOutsider.action, "nudge-author");
   assert.deepEqual(maintainerThenOutsider.blockers, [{ kind: "unresolved-threads", count: 1 }]);
+
+  // Outsiders' recent comments still delay a follow-up in either court.
+  const recentOutsider = evaluatePullRequest(makePR({ reviewThreads: [thread({ ...outsider, createdAt: daysAgo(2) })] }), { now: BASE_TIME });
+  assert.equal(recentOutsider.court, "maintainer");
+  assert.equal(recentOutsider.action, "none");
+  const maintainerThenRecentOutsider = evaluatePullRequest(makePR({
+    reviewThreads: [thread(maintainer, { ...outsider, createdAt: daysAgo(2) })],
+  }), { now: BASE_TIME });
+  assert.equal(maintainerThenRecentOutsider.court, "author");
+  assert.equal(maintainerThenRecentOutsider.action, "none");
 });
 
 test("PRs waiting on maintainers remind once after 4 days (including workflow approval) and never close", () => {
@@ -647,7 +660,7 @@ test("runSweep handles dry-run, live close ordering, thread pagination, recheck 
       if (query.includes("pullRequest(number:")) {
         return { repository: { pullRequest: singleNodes.get(vars.number) ?? null } };
       }
-      if (query.includes("PullRequestReviewThread")) {
+      if (query.includes("PullRequestReviewThread") && vars.threadId === "thread-2" && vars.cursor === "c1") {
         return {
           node: {
             comments: {
@@ -741,6 +754,7 @@ test("clearWaitingLabel removes waiting-for-author on community PR activity", as
       repo: { owner: "stablebox", repo: "stablebar-packages" },
       payload: {
         action: "synchronize",
+        sender: { login: "Alice" },
         pull_request: {
           number: 42,
           user: { type: "User", login: "alice" },
@@ -752,6 +766,35 @@ test("clearWaitingLabel removes waiting-for-author on community PR activity", as
   });
   assert.equal(cleared, true);
   assert.deepEqual(removed, [{ owner: "stablebox", repo: "stablebar-packages", issue_number: 42, name: LABELS.waitingForAuthor.name }]);
+
+  // A maintainer's push to the contributor's branch isn't the author's update.
+  const communityPullRequest = {
+    number: 44,
+    user: { type: "User", login: "alice" },
+    author_association: "FIRST_TIME_CONTRIBUTOR",
+    labels: [{ name: LABELS.waitingForAuthor.name }],
+  };
+  const maintainerPush = await clearWaitingLabel({
+    github,
+    core,
+    context: {
+      repo: { owner: "stablebox", repo: "stablebar-packages" },
+      payload: { action: "synchronize", sender: { login: "Seb-GRAF" }, pull_request: communityPullRequest },
+    },
+  });
+  assert.equal(maintainerPush, false);
+  assert.equal(removed.length, 1);
+
+  // Reopening or marking it ready clears the label whoever does it.
+  const maintainerReopen = await clearWaitingLabel({
+    github,
+    core,
+    context: {
+      repo: { owner: "stablebox", repo: "stablebar-packages" },
+      payload: { action: "reopened", sender: { login: "Seb-GRAF" }, pull_request: communityPullRequest },
+    },
+  });
+  assert.equal(maintainerReopen, true);
 
   const skipped = await clearWaitingLabel({
     github,
