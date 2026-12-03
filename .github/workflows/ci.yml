@@ -38,6 +38,13 @@ jobs:
         run: ./scripts/check-listing.sh
       - name: Test the scripts
         run: ./scripts/test.sh
+      # The follow-up workflow runs the default branch's copy of .github/scripts, so a change to it
+      # is tested here before it merges.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test the workflow scripts
+        run: node --test .github/scripts/*.test.mjs
       - name: Check versions
         if: github.event_name == 'pull_request'
         env:
