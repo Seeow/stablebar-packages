@@ -16,7 +16,7 @@ if host=$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/nu
   containers=$(docker --host "$host" ps --no-trunc --format '{{.ID}}\t{{.Names}}\t{{.Ports}}' 2>/dev/null) || containers=""
 fi
 
-printf '%s' "$listeners" | jq -Rns --arg containers "$containers" '
+printf '%s' "$listeners" | jq -Rns --arg containers "$containers" --arg host "$host" '
   ($containers | split("\n") | map(select(length > 0) | split("\t") | {id: .[0], name: .[1]} as $container |
     [(.[2] // "") | scan(":([0-9]+)(?:-([0-9]+))?->[0-9-]+/tcp")] |
     map(range(.[0] | tonumber; (.[1] // .[0] | tonumber) + 1) | {key: tostring, value: $container})
@@ -41,7 +41,7 @@ printf '%s' "$listeners" | jq -Rns --arg containers "$containers" '
         process: (if $c then "\($c.name) · container" else "\(.process) · PID \(.pid)" end),
         link: "http://localhost:\(.port)",
         stop: ("\"$PACKAGE_DIR/scripts/stop.sh\" " + (.pid | @sh) + " " + (.port | tostring | @sh)
-          + (if $c then " " + ($c.id | @sh) else "" end))
+          + (if $c then " " + ($c.id | @sh) + " " + ($host | @sh) else "" end))
       }
     )}
   }'
