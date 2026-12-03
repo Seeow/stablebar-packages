@@ -1,0 +1,10 @@
+{
+  "id": "neon-noir-arcade",
+  "name": "Neon Noir Arcade",
+  "version": "1.0.0",
+  "kind": "theme",
+  "entry": "config.json",
+  "description": "Neon Noir as arcade buttons: square dark keys standing on solid sodium orange slabs, an orange DIN clock, a cyan underline on the focused workspace's slab and square popups with an orange offset shadow.",
+  "author": "Seeow",
+  "screenshot": "preview.png"
+}
