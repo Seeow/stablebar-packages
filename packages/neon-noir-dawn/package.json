@@ -1,0 +1,10 @@
+{
+  "id": "neon-noir-dawn",
+  "name": "Neon Noir Dawn",
+  "version": "1.0.0",
+  "kind": "theme",
+  "entry": "config.json",
+  "description": "Neon Noir at sunrise, always light: cream keys and popups, brown ink, and a burnt orange DIN clock and underline.",
+  "author": "Seeow",
+  "screenshot": "preview.png"
+}
