@@ -1,0 +1,184 @@
+{
+  "tokens": {
+    "surface": "#101a2af7",
+    "surfaceRaised": "#8fe9ff1f",
+    "text": "#eef8ff",
+    "textMuted": "#a3b6cbd9",
+    "accent": "#8fe9ff",
+    "track": "#ffffff1a",
+    "hairline": "#8fe9ff4d",
+    "warning": "#ffcc66",
+    "critical": "#ff4d5e",
+    "glowAccent": "#8fe9ff73"
+  },
+  "bar": {
+    "appearance": "dark",
+    "followsWallpaper": false,
+    "textFollowsBackground": false,
+    "height": 38,
+    "inset": 14,
+    "spacing": 5,
+    "marginHorizontal": null,
+    "marginVertical": null,
+    "style": {
+      "background": "#00000000",
+      "borderColor": "#00000000",
+      "borderWidth": 0,
+      "shadowColor": "#00000000",
+      "shadowRadius": 0
+    }
+  },
+  "defaults": {
+    "foreground": "@token.text",
+    "background": {
+      "gradient": {
+        "colors": [
+          "#10243aeb",
+          "#1a1838eb",
+          "#2a1434eb"
+        ],
+        "angle": 135
+      }
+    },
+    "borderColor": "#bfefff3d",
+    "hoverBackground": null,
+    "accent": "@token.accent",
+    "accentText": "#0a121d",
+    "appIcons": "color",
+    "shadowColor": "#00000000",
+    "shadowRadius": 4,
+    "cornerRadius": 6,
+    "fontName": "Avenir Next Condensed",
+    "fontSize": 14,
+    "fontWeight": "medium",
+    "iconSize": 14,
+    "paddingHorizontal": 9,
+    "paddingVertical": 0,
+    "spacing": 5,
+    "states": {
+      "hover": {
+        "background": {
+          "gradient": {
+            "colors": [
+              "#1a3a55eb",
+              "#2a2450eb",
+              "#40204aeb"
+            ],
+            "angle": 135
+          }
+        }
+      },
+      "open": {
+        "background": "#8fe9ff2e",
+        "foreground": "#ffffff"
+      },
+      "muted": {
+        "opacity": 0.5
+      },
+      "warning": {
+        "foreground": "@token.warning"
+      },
+      "critical": {
+        "foreground": "@token.critical"
+      }
+    },
+    "borderWidth": 1,
+    "height": 28,
+    "shadowOffsetY": 1,
+    "shadowFrom": "shape"
+  },
+  "popupDefaults": {
+    "background": {
+      "gradient": {
+        "colors": [
+          "#10213af7",
+          "#1c1534f7"
+        ],
+        "angle": 135
+      }
+    },
+    "borderColor": "#00000000",
+    "borderWidth": 0,
+    "cornerRadius": 8,
+    "shadowColor": "#000000aa",
+    "shadowRadius": 12,
+    "fontName": "system",
+    "fontSize": 13
+  },
+  "roles": {
+    "time": {
+      "fontName": "DIN Condensed",
+      "fontWeight": "bold",
+      "fontSize": 17,
+      "foreground": "@token.accent",
+      "shadowColor": "@token.glowAccent",
+      "offsetY": 2
+    },
+    "secondary": {
+      "fontWeight": "regular",
+      "foreground": "@token.textMuted"
+    },
+    "heading": {
+      "fontWeight": "semibold",
+      "foreground": "@token.accent",
+      "shadowColor": "@token.glowAccent"
+    },
+    "key": {
+      "fontWeight": "regular",
+      "foreground": "@token.textMuted"
+    },
+    "value": {
+      "fontWeight": "medium"
+    },
+    "meter": {
+      "background": "@token.track",
+      "cornerRadius": 1.5
+    },
+    "button": {
+      "background": "@token.surfaceRaised",
+      "borderColor": "@token.hairline",
+      "borderWidth": 1,
+      "cornerRadius": 6,
+      "paddingHorizontal": 12,
+      "paddingVertical": 5,
+      "states": {
+        "hover": {
+          "background": "@token.accent",
+          "foreground": "#0a121d"
+        }
+      }
+    }
+  },
+  "workspaceDefaults": {
+    "indicator": "underline",
+    "indicatorStyle": {
+      "placement": "cell",
+      "offsetY": 0,
+      "height": 2,
+      "background": "#6ff2ff",
+      "shadowColor": "#00000000",
+      "shadowRadius": 2,
+      "states": {
+        "visible": {
+          "background": "#6ff2ff59"
+        }
+      }
+    },
+    "style": {
+      "foreground": "@token.textMuted",
+      "cornerRadius": 6,
+      "paddingHorizontal": 6.5,
+      "height": 28,
+      "spacing": 3,
+      "states": {
+        "focused": {
+          "foreground": "@token.text"
+        }
+      }
+    },
+    "appStyle": {
+      "width": 20,
+      "height": 20
+    }
+  }
+}
