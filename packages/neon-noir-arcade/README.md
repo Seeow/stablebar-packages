@@ -25,6 +25,5 @@ background you give a widget yourself replaces its key.
 
 ## Height
 
-The bar is 38 points tall, the height of the MacBook's notch, with 5 points above and below each
-key. If a window manager such as AeroSpace keeps windows clear of the bar, set its top gap to 38
-points.
+The bar is 38 points tall, with 5 points above and below each key. If a window manager such as
+AeroSpace keeps windows clear of the bar, set its top gap to 38 points.
