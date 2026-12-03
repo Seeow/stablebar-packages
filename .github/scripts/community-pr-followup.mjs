@@ -244,7 +244,9 @@ export function evaluatePullRequest(pr, { now, policy = POLICY, fallbackReviewer
     }
   }
 
-  // Pick each unresolved thread's newest reply by createdAt rather than array order.
+  // An unresolved thread waits on whoever didn't write its newest reply from the author or the
+  // team, picked by createdAt rather than array order. Replies from bots and other contributors
+  // don't count, so nobody outside the team can put a pull request on its author and get it closed.
   let unresolvedAuthorThreads = 0;
   let unresolvedMaintainerThreads = 0;
   let lastAuthorThreadAt = null;
@@ -255,14 +257,16 @@ export function evaluatePullRequest(pr, { now, policy = POLICY, fallbackReviewer
     let latestComment = null;
     let latestCommentAt = null;
     for (const c of threadComments) {
+      if (isBotUser(c.author)) continue;
       const at = parseTime(c.createdAt);
+      lastHumanThreadAt = maxTime(lastHumanThreadAt, at);
+      const fromAuthor = isAuthor(c.author);
+      if (fromAuthor) lastAuthorThreadAt = maxTime(lastAuthorThreadAt, at);
+      if (!fromAuthor && !isTeamMember(c.author, c.authorAssociation)) continue;
       if (latestComment === null || (at ?? -Infinity) >= (latestCommentAt ?? -Infinity)) {
         latestComment = c;
         latestCommentAt = at;
       }
-      if (isBotUser(c.author)) continue;
-      lastHumanThreadAt = maxTime(lastHumanThreadAt, at);
-      if (isAuthor(c.author)) lastAuthorThreadAt = maxTime(lastAuthorThreadAt, at);
     }
     if (thread.isResolved || !latestComment) continue;
     if (isAuthor(latestComment.author)) {
