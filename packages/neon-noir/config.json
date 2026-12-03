@@ -9,8 +9,6 @@
     "hairline": "#ff4d6d4d",
     "warning": "#ffcc66",
     "critical": "#ff4d5e",
-    "glow": "#7fd3e633",
-    "steel": "#7fd3e6",
     "glowAccent": "#ff4d6d73"
   },
   "bar": {

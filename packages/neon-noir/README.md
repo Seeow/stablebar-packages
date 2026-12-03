@@ -1,9 +1,9 @@
 # Neon Noir
 
 A rainy city at night: each widget sits on its own dark key cap, 28 points tall, floating flat over
-the wallpaper. Text is steel blue and the time glows neon red. The focused workspace gets a red
+the wallpaper. Text is pale steel blue and the time glows neon red. The focused workspace gets a red
 underline along the bottom of its key, and a workspace shown on another display a fainter one.
-Popups are dark and borderless.
+Popups are dark and borderless, with a soft shadow.
 
 The bar and its popups stay dark whatever the Mac's appearance.
 
